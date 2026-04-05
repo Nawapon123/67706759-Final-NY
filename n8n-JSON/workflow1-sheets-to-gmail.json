@@ -1,0 +1,110 @@
+{
+  "name": "Workflow1 - Google Sheets to Gmail (นวพล ก๋งเอี่ยม 67706759)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1vx5AN0YpMQq-4Znkn14esXoZRQ7H5ldPQ8BH9O4NY24",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Form Responses 1",
+          "mode": "name"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "id": "node-google-sheets-trigger",
+      "name": "Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code in JavaScript - จัดรูปแบบข้อมูลก่อนส่ง Email\nconst items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  // ดึงข้อมูลจากแต่ละคอลัมน์\n  const name = data['ชื่อ – นามสกุล ผู้ขอเบิก'] || data['ชื่อ-นามสกุล'] || '-';\n  const department = data['แผนก'] || '-';\n  const equipment = data['รายชื่ออุปกรณ์'] || data['อุปกรณ์'] || '-';\n  const quantity = data['จำนวนที่เบิก'] || data['จำนวน'] || '-';\n  const date = data['วันที่เบิก'] || data['Timestamp'] || new Date().toLocaleDateString('th-TH');\n  \n  // สร้าง HTML Email\n  const emailHtml = `\n    <div style=\"font-family: 'Sarabun', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; padding: 20px;\">\n      <div style=\"background: linear-gradient(135deg, #1a73e8, #0d47a1); padding: 28px; border-radius: 12px 12px 0 0; text-align: center;\">\n        <h1 style=\"color: white; margin: 0; font-size: 22px;\">📋 แจ้งเตือนการเบิกอุปกรณ์ใหม่</h1>\n        <p style=\"color: rgba(255,255,255,0.8); margin: 8px 0 0;\">Equipment Requisition Notification</p>\n      </div>\n      <div style=\"background: white; padding: 28px; border-radius: 0 0 12px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);\">\n        <p style=\"color: #64748b; margin-bottom: 20px;\">มีรายการเบิกอุปกรณ์ใหม่เข้ามาในระบบ กรุณาตรวจสอบรายละเอียดด้านล่าง</p>\n        <table style=\"width: 100%; border-collapse: collapse; margin: 16px 0;\">\n          <tr style=\"background: #f1f5f9;\">\n            <td style=\"padding: 12px 16px; border: 1px solid #e2e8f0; font-weight: 700; color: #374151; width: 40%;\">👤 ชื่อ-นามสกุล</td>\n            <td style=\"padding: 12px 16px; border: 1px solid #e2e8f0; color: #1e293b;\">${name}</td>\n          </tr>\n          <tr>\n            <td style=\"padding: 12px 16px; border: 1px solid #e2e8f0; font-weight: 700; color: #374151; background: #f1f5f9;\">🏢 แผนก</td>\n            <td style=\"padding: 12px 16px; border: 1px solid #e2e8f0; color: #1e293b;\">${department}</td>\n          </tr>\n          <tr style=\"background: #f1f5f9;\">\n            <td style=\"padding: 12px 16px; border: 1px solid #e2e8f0; font-weight: 700; color: #374151;\">🔧 รายการอุปกรณ์</td>\n            <td style=\"padding: 12px 16px; border: 1px solid #e2e8f0; color: #1e293b;\">${equipment}</td>\n          </tr>\n          <tr>\n            <td style=\"padding: 12px 16px; border: 1px solid #e2e8f0; font-weight: 700; color: #374151; background: #f1f5f9;\">🔢 จำนวนที่เบิก</td>\n            <td style=\"padding: 12px 16px; border: 1px solid #e2e8f0; color: #1e293b; font-size: 18px; font-weight: 700; color: #1a73e8;\">${quantity} ชิ้น</td>\n          </tr>\n          <tr style=\"background: #f1f5f9;\">\n            <td style=\"padding: 12px 16px; border: 1px solid #e2e8f0; font-weight: 700; color: #374151;\">📅 วันที่เบิก</td>\n            <td style=\"padding: 12px 16px; border: 1px solid #e2e8f0; color: #1e293b;\">${date}</td>\n          </tr>\n        </table>\n        <div style=\"background: #e6f4ea; border-left: 4px solid #34a853; padding: 14px 18px; border-radius: 0 8px 8px 0; margin-top: 20px;\">\n          <p style=\"margin: 0; color: #137333; font-size: 14px;\">✅ ระบบได้รับข้อมูลการเบิกเรียบร้อยแล้ว กรุณาดำเนินการอนุมัติในระบบ</p>\n        </div>\n        <hr style=\"border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;\">\n        <p style=\"color: #94a3b8; font-size: 13px; text-align: center; margin: 0;\">\n          ส่งโดยอัตโนมัติจากระบบ n8n Workflow | นวพล ก๋งเอี่ยม 67706759\n        </p>\n      </div>\n    </div>\n  `;\n  \n  results.push({\n    json: {\n      name,\n      department,\n      equipment,\n      quantity,\n      date,\n      emailSubject: `[เบิกอุปกรณ์] ${name} - ${equipment} จำนวน ${quantity} ชิ้น`,\n      emailHtml\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "node-code-javascript",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "nkongaiam@gmail.com",
+        "subject": "={{ $json.emailSubject }}",
+        "message": "={{ $json.emailHtml }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "node-gmail-send",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [720, 300],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "67706759-nawaphon-kongaiam"
+  },
+  "tags": [
+    {
+      "id": "tag-67706759",
+      "name": "67706759-Final"
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "id": "workflow-1-sheets-to-gmail"
+}

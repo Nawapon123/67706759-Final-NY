@@ -1,0 +1,19 @@
+{
+  "name": "67706759-final",
+  "version": "1.0.0",
+  "description": "ระบบเบิกอุปกรณ์ - นวพล ก๋งเอี่ยม 67706759",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.4.0",
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.0",
+    "vite": "^5.0.0"
+  }
+}
